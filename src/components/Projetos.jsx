@@ -3,6 +3,14 @@ import { FaExternalLinkAlt, FaGithub } from "react-icons/fa";
 
 const projects = [
   {
+    title: "Gerenciador de Despesas",
+    description:
+      "App para a família lançar gastos em segundos, digitando \"50 ifood\", e ver no fim do mês quanto gastou, em quê e por quem. A demo usa uma família de exemplo, e nada sai do navegador.",
+    tech: ["Next.js 16", "TypeScript", "Supabase", "Tailwind CSS", "PWA", "Playwright"],
+    repo: "https://github.com/Bernardoeleuterio/Gerenciador-de-Despesas",
+    live: "https://gerenciador-de-despesas-demo.vercel.app/",
+  },
+  {
     title: "Meu-Bebe",
     description:
       "Aplicativo web em React para acompanhar os cuidados do bebê, com login, cadastro de usuário e registros de fraldas, sono e amamentação.",
