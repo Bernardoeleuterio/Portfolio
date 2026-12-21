@@ -129,10 +129,6 @@ ul, ol { list-style: none; }
 .sobre__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; }
 .sobre__texto p { color: var(--muted); margin-bottom: 16px; font-size: 1.03rem; }
 .sobre__texto strong { color: var(--text); font-weight: 600; }
-.numeros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 30px; }
-.numero { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.numero strong { display: block; font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
-.numero span { font-size: 0.85rem; color: var(--muted); }
 .skills { display: flex; flex-direction: column; gap: 22px; }
 .skills__grupo h3 { font-size: 0.85rem; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
 .skills__grupo ul { display: flex; flex-wrap: wrap; gap: 10px; }

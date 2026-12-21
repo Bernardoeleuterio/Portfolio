@@ -11,13 +11,6 @@ const grupos = [
   { nome: "Ferramentas", itens: [["Git", SiGit], ["GitHub Actions", SiGithubactions], ["Docker", SiDocker]] },
 ];
 
-const numeros = [
-  { valor: "280 h", rotulo: "no sistema entregue à Montesc" },
-  { valor: "101", rotulo: "testes só nas regras do banco" },
-  { valor: "30+", rotulo: "repositórios no GitHub" },
-  { valor: "2028", rotulo: "conclusão da graduação" },
-];
-
 export default function Sobre() {
   return (
     <section className="section" id="sobre">
@@ -40,15 +33,6 @@ export default function Sobre() {
               Agora estou estudando <span className="accent">Pentest Web</span>,{" "}
               <span className="accent">segurança de agentes de IA</span> e modelagem preditiva.
             </p>
-
-            <div className="numeros">
-              {numeros.map((n) => (
-                <div className="numero" key={n.rotulo}>
-                  <strong className="grad">{n.valor}</strong>
-                  <span>{n.rotulo}</span>
-                </div>
-              ))}
-            </div>
           </div>
 
           <div className="skills reveal">
