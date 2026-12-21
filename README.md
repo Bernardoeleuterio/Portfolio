@@ -1,16 +1,26 @@
-# React + Vite
+# Portfólio — Bernardo Eleuterio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Meu portfólio de desenvolvedor, feito com React e Vite, sem biblioteca de UI.
 
-Currently, two official plugins are available:
+**No ar:** https://portfolio-three-sable-45.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Seções
 
-## React Compiler
+- **Início** — apresentação com efeito de digitação
+- **Sobre** — formação, números e tecnologias
+- **Projetos** — 4 em destaque (Montesc, Buscador de Vagas, Gerenciador de Despesas, KORA) e outros menores
+- **Jornada** — linha do tempo
+- **Contato** — e-mail (com botão de copiar), WhatsApp, LinkedIn e GitHub
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Os projetos ficam em [`src/data/projetos.js`](src/data/projetos.js): para adicionar ou trocar um, é só editar a lista.
 
-## Expanding the ESLint configuration
+## Rodar localmente
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+```
+
+## Stack
+
+React 19 · Vite · CSS puro · react-icons

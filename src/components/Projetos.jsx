@@ -1,78 +1,84 @@
-import "../styles/Projetos.css";
-import { FaExternalLinkAlt, FaGithub } from "react-icons/fa";
+import SectionTitle from "./Section";
+import { destaques, outros } from "../data/projetos";
+import { FaGithub } from "react-icons/fa";
+import { FiExternalLink, FiFolder, FiCheck } from "react-icons/fi";
 
-const projects = [
-  {
-    title: "Gerenciador de Despesas",
-    description:
-      "App para a família lançar gastos em segundos, digitando \"50 ifood\", e ver no fim do mês quanto gastou, em quê e por quem. A demo usa uma família de exemplo, e nada sai do navegador.",
-    tech: ["Next.js 16", "TypeScript", "Supabase", "Tailwind CSS", "PWA", "Playwright"],
-    repo: "https://github.com/Bernardoeleuterio/Gerenciador-de-Despesas",
-    live: "https://gerenciador-de-despesas-demo.vercel.app/",
-  },
-  {
-    title: "Meu-Bebe",
-    description:
-      "Aplicativo web em React para acompanhar os cuidados do bebê, com login, cadastro de usuário e registros de fraldas, sono e amamentação.",
-    tech: ["React 19", "React Router DOM 7", "Material UI", "i18next", "LocalStorage"],
-    repo: "https://github.com/Bernardoeleuterio/Meu-Bebe",
-    live: "https://meu-bebe-snowy.vercel.app/",
-  },
-  {
-    title: "Dashboard Financeiro",
-    description:
-      "Em desenvolvimento: Dashboard financeiro para acompanhar receitas, despesas e saldo, com gráficos e filtros por categoria e período.",
-    tech: ["React", "JavaScript", "CSS"],
-    repo: "https://github.com/Bernardoeleuterio/Financas-Dashboard",
-    live: "https://dashboard-financeiro-ecru-three.vercel.app/",
-  },
-];
+function Visual({ visual }) {
+  if (visual.tipo === "celular") {
+    return (
+      <div className="phone">
+        <img src={visual.img} alt={visual.alt} loading="lazy" />
+      </div>
+    );
+  }
+  return (
+    <div className="win win--project">
+      <div className="win__bar"><span /><span /><span /><em>{visual.titulo || "terminal"}</em></div>
+      <div className="win__code mono">
+        {visual.linhas.map((l, i) => (
+          <div key={i} className={`line ${l.c || ""}`}>
+            {l.p && <span className="line__p">{l.p} </span>}
+            {l.t}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Links({ repo, live }) {
+  return (
+    <div className="links">
+      <a href={repo} target="_blank" rel="noreferrer" aria-label="Código no GitHub"><FaGithub /> Código</a>
+      {live && <a href={live} target="_blank" rel="noreferrer" aria-label="Ver online"><FiExternalLink /> Ver online</a>}
+    </div>
+  );
+}
 
 export default function Projetos() {
   return (
-    <section className="projetos" id="projetos">
-      <div className="projetos__container">
-        <h2>Projetos</h2>
-        <p className="projetos__intro">
-          Aqui estão alguns dos projetos em que tenho trabalhado. Clique para
-          ver o repositório ou testar a versão online.
-        </p>
+    <section className="section" id="projetos">
+      <div className="container">
+        <SectionTitle num="02">Projetos em destaque</SectionTitle>
 
-        <div className="projetos__grid">
-          {projects.map((project) => (
-            <article className="projeto-card" key={project.title}>
-              <div className="projeto-card__header">
-                <h3>{project.title}</h3>
-                <div className="projeto-card__tech">
-                  {project.tech.map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}
-                </div>
-              </div>
-
-              <p className="projeto-card__description">{project.description}</p>
-
-              <div className="projeto-card__actions">
-                <a
-                  className="btn btn--secondary"
-                  href={project.repo}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <FaGithub /> Código
-                </a>
-                <a
-                  className="btn btn--ghost"
-                  href={project.live}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <FaExternalLinkAlt /> Ver projeto
-                </a>
+        <div className="destaques">
+          {destaques.map((p, i) => (
+            <article className={`destaque reveal ${i % 2 ? "destaque--rev" : ""}`} key={p.titulo}>
+              <div className="destaque__visual"><Visual visual={p.visual} /></div>
+              <div className="destaque__info">
+                <p className="destaque__tag mono">{p.tag}</p>
+                <h3>{p.titulo}</h3>
+                <p className="destaque__resumo">{p.resumo}</p>
+                <ul className="destaque__pontos">
+                  {p.pontos.map((pt) => <li key={pt}><FiCheck aria-hidden="true" /> {pt}</li>)}
+                </ul>
+                <ul className="stack mono">{p.stack.map((s) => <li key={s}>{s}</li>)}</ul>
+                <Links repo={p.repo} live={p.live} />
               </div>
             </article>
           ))}
         </div>
+
+        <h3 className="outros__titulo reveal">Outros projetos</h3>
+        <div className="outros">
+          {outros.map((p) => (
+            <article className="card reveal" key={p.titulo}>
+              <div className="card__top">
+                <FiFolder className="card__icon" aria-hidden="true" />
+                <Links repo={p.repo} live={p.live} />
+              </div>
+              <h4>{p.titulo}</h4>
+              <p>{p.desc}</p>
+              <ul className="stack mono">{p.stack.map((s) => <li key={s}>{s}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+
+        <p className="ver-mais reveal">
+          <a className="btn btn--outline" href="https://github.com/Bernardoeleuterio?tab=repositories" target="_blank" rel="noreferrer">
+            Ver todos no GitHub
+          </a>
+        </p>
       </div>
     </section>
   );

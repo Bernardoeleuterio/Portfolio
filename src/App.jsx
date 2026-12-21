@@ -1,19 +1,25 @@
-import Home from './pages/Home'
-import Navbar from './components/Navbar'
-import Contato from './components/Contato'
-import Sobre from './components/Sobre'
-import Projetos from './components/Projetos'
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import Sobre from "./components/Sobre";
+import Projetos from "./components/Projetos";
+import Jornada from "./components/Jornada";
+import Contato from "./components/Contato";
+import Footer from "./components/Footer";
+import useReveal from "./hooks/useReveal";
 
- export default function App() {
-   return(
+export default function App() {
+  useReveal();
+  return (
     <>
-    <Navbar />
-    <Home />
-    <Sobre />
-    <Projetos />
-    <Contato />
+      <Navbar />
+      <main>
+        <Hero />
+        <Sobre />
+        <Projetos />
+        <Jornada />
+        <Contato />
+      </main>
+      <Footer />
     </>
-    
   );
 }
-
