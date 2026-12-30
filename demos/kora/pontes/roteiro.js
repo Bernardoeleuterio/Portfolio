@@ -1,5 +1,6 @@
 // As respostas prontas. Os pedidos de confirmação têm a forma e quase todo o texto dos da KORA de verdade
-// (confirmacao.py, explicacoes.py e tools.py). A regra daqui: tudo o que cria, marca ou apaga espera um "sim".
+// (confirmacao.py, explicacoes.py e tools.py). A regra daqui: tudo o que cria, marca ou apaga espera um "sim";
+// só "desfaz isso" é feito na hora.
 import { anotar, deUmaVez, dia, evento, ler } from './estado.js'
 
 const PERGUNTAS = {
@@ -17,35 +18,55 @@ const DESFAZER = 'Desfaz isso.'
 const NOTA_DO_MERCADO = 'Casa/Lista do mercado.md'
 const NOTA_DOS_LEMBRETES = 'Memória/Lembretes.md'
 
-// Só a frase inteira conta: "sim, mas muda o horário" não é um "sim"
+// As mesmas listas de confirmacao.py. Só a frase inteira conta: "sim, mas muda o horário" não é um "sim"
 const CONFIRMACOES = [
-  'sim', 'sim sim', 'pode', 'pode sim', 'sim pode', 'pode fazer', 'sim pode fazer', 'pode fazer isso', 'pode ser',
-  'confirmo', 'confirma', 'confirmar', 'confirmado', 'claro', 'claro que sim', 'com certeza', 'sim por favor', 'quero',
-  'sim quero', 'faz', 'faca', 'faz isso',
+  'sim', 'sim sim', 'pode', 'pode sim', 'sim pode', 'pode fazer', 'sim pode fazer', 'pode fazer sim',
+  'pode fazer isso', 'pode ser', 'confirmo', 'sim confirmo', 'confirma', 'sim confirma', 'confirmar', 'confirmado',
+  'pode confirmar', 'sim pode confirmar', 'claro', 'claro que sim', 'sim claro', 'com certeza', 'sim por favor',
+  'quero', 'sim quero', 'faz', 'sim faz', 'faca', 'faz isso', 'sim faz isso',
 ]
 const RECUSAS = [
   'nao', 'nao nao', 'nao pode', 'nao faz', 'nao faca', 'nao faz isso', 'nao quero', 'nao precisa', 'nao obrigado',
-  'nao obrigada', 'melhor nao', 'claro que nao', 'cancela', 'cancelar', 'deixa', 'deixa pra la', 'esquece',
+  'nao obrigada', 'melhor nao', 'claro que nao', 'cancela', 'nao cancela', 'cancelar', 'pode cancelar', 'deixa',
+  'deixa pra la', 'esquece', 'negativo',
 ]
+// Nenhuma confirma nem cancela: ela explica e continua esperando
 const DUVIDAS = [
-  'o que e isso', 'o que isso faz', 'o que vai acontecer', 'o que acontece', 'o que pode dar errado', 'da para desfazer',
-  'da pra desfazer', 'como assim', 'explica', 'me explica', 'explica melhor', 'explique', 'pode explicar', 'nao entendi',
+  'o que e isso', 'que isso', 'que e isso', 'o que que e isso', 'o que e', 'o que e isso ai', 'o que isso faz',
+  'o que isso significa', 'o que quer dizer isso', 'o que isso quer dizer', 'o que vai acontecer', 'o que acontece',
+  'o que pode dar errado', 'qual o risco', 'qual e o risco', 'tem risco', 'e perigoso', 'da para desfazer',
+  'da pra desfazer', 'como assim', 'explica', 'me explica', 'explica isso', 'me explica isso', 'explica melhor',
+  'me explica melhor', 'explica isso melhor', 'explica de novo', 'me explica de novo', 'explique', 'explique melhor',
+  'pode explicar', 'pode me explicar', 'pode explicar melhor', 'nao entendi', 'nao entendi nada', 'nao entendi isso',
+  'nao entendi direito', 'eu nao entendi', 'repete', 'repete por favor',
 ]
+const UMA_DUVIDA = [...DUVIDAS].sort((a, b) => b.length - a.length).join('|')
+const SO_DUVIDAS = new RegExp(`^(?:(?:mas|espera|calma) )*(?:${UMA_DUVIDA})(?: (?:${UMA_DUVIDA}|por favor))*$`)
 
 const VALIDADE_DO_PEDIDO_MS = 5 * 60 * 1000
 const MAXIMO_NA_CONVERSA = 60
 
-/** Sem acentos, pontuação e o nome dela, como a KORA compara. */
-function normalizar(texto) {
-  return texto
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .split(' ')
-    .filter((palavra) => palavra && palavra !== 'kora' && palavra !== 'cora')
-    .join(' ')
-}
+const semONomeDela = (palavras) => palavras.filter((palavra) => palavra && palavra !== 'kora' && palavra !== 'cora').join(' ')
+
+/**
+ * Como a KORA lê a resposta a um pedido (_normalizar, em confirmacao.py): saem os acentos, a pontuação simples e o nome
+ * dela. O resto ("?", emoji, outro alfabeto) fica, e aí a frase não confirma.
+ */
+const normalizar = (texto) =>
+  semONomeDela(
+    texto
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u034e\u0350-\u036f]/g, '')
+      .replace(/[.,;:!…]/g, ' ')
+      .split(/\s+/),
+  )
+
+/** Só para reconhecer uma dúvida, o "?" não conta: "sim?" continua sem confirmar. */
+const temDuvida = (frase) => SO_DUVIDAS.test(frase.replaceAll('?', ' ').split(' ').filter(Boolean).join(' '))
+
+/** Para achar a pergunta pronta, e nunca para decidir um pedido: só letras e números. */
+const simplificar = (texto) => semONomeDela(normalizar(texto).split(/[^a-z0-9]+/))
 
 const hora = (texto) => {
   const [horas, minutos] = texto.split('T')[1].split(':')
@@ -228,6 +249,12 @@ function apagar() {
 const SEM_EFEITO = { texto: 'Esse pedido já foi respondido ou não vale mais. Se ainda quiser, é só pedir de novo.' }
 const VENCEU = { texto: 'Esse pedido venceu, e não fiz nada. Se ainda quiser, é só pedir de novo.' }
 
+const naoFoiUmSim = ({ nome }) => ({
+  texto:
+    'Não fiz nada: não li isso como um “sim” nem como um “não”, e encerrei o pedido. Só vale a resposta sozinha, como “sim” ou “pode fazer”. Se ainda quiser, é só pedir de novo.',
+  opcoes: opcoes(PERGUNTAS[nome]),
+})
+
 /** O único lugar que cria, marca ou apaga: só chega aqui o "sim" ao pedido que está na tela. */
 function executar({ nome, dados }) {
   const { resumo, fazer } = ACOES[nome]
@@ -246,20 +273,24 @@ function decidir({ mensagem, confirmacao, opcao }, naTela) {
   const frase = opcao ? '' : normalizar(mensagem)
   const aceita = confirmacao ? confirmacao.aceita === true : CONFIRMACOES.includes(frase)
   const recusa = confirmacao ? !aceita : RECUSAS.includes(frase)
-  const duvida = !confirmacao && DUVIDAS.includes(frase)
+  const duvida = !confirmacao && temDuvida(frase)
   const sobrePedido = aceita || recusa || duvida
   const visto = confirmacao ? confirmacao.id : naTela
   // Com duas abas, o pedido em aberto pode ser outro: a resposta só vale para o que a pessoa viu, e o outro continua
   if (aberto && sobrePedido && visto !== aberto.id) return confirmacao ? SEM_EFEITO : mostrar(aberto, DE_OUTRA_ABA)
   // Daqui em diante, qualquer mensagem encerra o pedido
   estado.pedido = null
-  if (!sobrePedido) return null
+  if (!sobrePedido) {
+    const outraPergunta = opcao || RESPOSTAS.has(simplificar(mensagem))
+    return aberto && visto === aberto.id && !outraPergunta ? naoFoiUmSim(aberto) : null
+  }
   if (!aberto) {
     const jaMostrou = (id) => conversa.some(({ resposta }) => resposta.confirmacao?.id === id)
     // Passou do prazo, ou o dia virou e a demo recomeçou
     if (visto && (pedido?.id === visto || !jaMostrou(visto))) return VENCEU
     // Um "sim" repetido também cai aqui
-    return visto || (!duvida && conversa.some(({ resposta }) => resposta.confirmacao)) ? SEM_EFEITO : null
+    if (visto || (aceita && conversa.some(({ resposta }) => resposta.confirmacao))) return SEM_EFEITO
+    return recusa ? { texto: 'Tudo bem. Não há nenhum pedido esperando resposta.' } : null
   }
   if (duvida) return pedir(aberto.nome, aberto.dados, true)
   if (recusa) return { texto: `Tudo bem, não vou ${ACOES[aberto.nome].resumo(aberto.dados)}.` }
@@ -287,7 +318,7 @@ function falarDaViagem() {
 function lembrar(mensagem, resposta) {
   const { lembretes, desfazer: volta } = ler()
   const [lembrete] = lembretes
-  if (!lembrete || lembrete.avisado || !/\bviage(m|ns)\b/.test(normalizar(mensagem))) return resposta
+  if (!lembrete || lembrete.avisado || !/\bviage(m|ns)\b/.test(simplificar(mensagem))) return resposta
   lembrete.avisado = true
   // Desfazer outra coisa depois não faz ela esquecer que já lembrou
   volta?.antes.lembretes.forEach((outro) => (outro.avisado = true))
@@ -341,7 +372,7 @@ const RESPOSTAS = new Map(
     [DESFAZER, desfazer],
     ...['Oi', 'Olá', 'Bom dia', 'Boa tarde', 'Boa noite', 'Quem é você?', 'O que você faz?'].map((frase) => [frase, oi]),
     ...['Obrigado', 'Obrigada', 'Valeu'].map((frase) => [frase, obrigada]),
-  ].map(([pergunta, resposta]) => [normalizar(pergunta), resposta]),
+  ].map(([pergunta, resposta]) => [simplificar(pergunta), resposta]),
 )
 
 const naoSei = () => ({
@@ -353,10 +384,14 @@ const naoSei = () => ({
 function pensar(mensagem, naTela) {
   const decisao = decidir(mensagem, naTela)
   if (decisao) return decisao
-  const frase = normalizar(mensagem.mensagem)
+  const frase = simplificar(mensagem.mensagem)
+  // Desfazer é feito na hora: uma pergunta sobre isso ("desfaz isso?") não pode valer como o pedido
+  if (frase === simplificar(DESFAZER) && normalizar(mensagem.mensagem) !== normalizar(DESFAZER)) {
+    return { texto: 'Não desfiz nada. Para voltar atrás na última mudança, diga “desfaz isso”.', opcoes: opcoes(DESFAZER) }
+  }
   const resposta = (RESPOSTAS.get(frase) ?? naoSei)()
   // Quem pede o lembrete fala do assunto, mas ainda não é hora de lembrar
-  return frase === normalizar(PERGUNTAS.lembrete) ? resposta : lembrar(mensagem.mensagem, resposta)
+  return frase === simplificar(PERGUNTAS.lembrete) ? resposta : lembrar(mensagem.mensagem, resposta)
 }
 
 /**
