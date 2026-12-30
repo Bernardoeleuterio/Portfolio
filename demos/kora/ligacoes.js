@@ -34,6 +34,13 @@ import {
 
 // O que muda nos arquivos copiados: [o que era, o que fica]. Se um deles mudar e a troca não couber mais, o build para.
 const TROCAS = {
+  'painel.js': [
+    // A agenda inventada recomeça à meia-noite, mesmo com a página aberta
+    [
+      'if (this.atualizadoEm) this._mostrarAgenda();',
+      'if (new Date(this.atualizadoEm ?? agora).toDateString() !== agora.toDateString()) this.atualizar();\n            else if (this.atualizadoEm) this._mostrarAgenda();',
+    ],
+  ],
   'globo.js': [['`globo/${estado}.webp`', 'FOTOS_DO_GLOBO[estado]']],
   'formatacao.js': [
     // Nenhuma resposta pronta tem diagrama, e o desenhista deles viria de outro site
