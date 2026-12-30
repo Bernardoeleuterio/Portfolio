@@ -161,17 +161,24 @@ const maiuscula = (frase) => `${frase[0].toUpperCase()}${frase.slice(1)}`
 
 /** Guarda o pedido e pergunta. Nada muda aqui: quem faz é `executar`. */
 function pedir(nome, dados, explicar = false) {
+  const pedido = { id: crypto.randomUUID?.() ?? String(Math.random()), nome, dados, venceEm: Date.now() + VALIDADE_DO_PEDIDO_MS }
+  ler().pedido = pedido
+  return mostrar(pedido, explicar ? null : 'Ainda não fiz nada: preciso')
+}
+
+const DE_OUTRA_ABA = 'Não fiz nada: o pedido em aberto agora é outro, feito em outra aba. Preciso'
+
+/** O pedido na tela. Sem `abertura`, com a explicação inteira. */
+function mostrar({ id, nome, dados }, abertura) {
   const { titulo, resumo, detalhes, explica, seria } = ACOES[nome]
   const [frase, resto] = explica
   const inteira = `${maiuscula(frase)}. ${resto}`
-  const pedido = { id: crypto.randomUUID?.() ?? String(Math.random()), nome, dados, venceEm: Date.now() + VALIDADE_DO_PEDIDO_MS }
-  ler().pedido = pedido
   return {
-    texto: explicar
+    texto: !abertura
       ? `Ainda não fiz nada. Vou explicar melhor.\n\nO pedido é ${resumo(dados)}.\n\n${inteira}\n\nNa dúvida, diga “não”. Posso fazer?`
-      : `Ainda não fiz nada: preciso da sua confirmação para ${resumo(dados)}. ${seria ? `Atenção: ${frase}` : maiuscula(frase)}. Posso fazer?`,
+      : `${abertura} da sua confirmação para ${resumo(dados)}. ${seria ? `Atenção: ${frase}` : maiuscula(frase)}. Posso fazer?`,
     confirmacao: {
-      id: pedido.id,
+      id,
       acoes: [
         {
           titulo,
@@ -219,6 +226,7 @@ function apagar() {
 }
 
 const SEM_EFEITO = { texto: 'Esse pedido já foi respondido ou não vale mais. Se ainda quiser, é só pedir de novo.' }
+const VENCEU = { texto: 'Esse pedido venceu, e não fiz nada. Se ainda quiser, é só pedir de novo.' }
 
 /** O único lugar que cria, marca ou apaga: só chega aqui o "sim" ao pedido que está na tela. */
 function executar({ nome, dados }) {
@@ -229,25 +237,33 @@ function executar({ nome, dados }) {
   return { texto: `Pronto, acabei de ${resumo(dados)}.${depois ? `\n\n${depois}` : ''}`, ...resto }
 }
 
-/** Resolve o pedido em aberto, ou devolve null se a mensagem não é sobre ele. */
-function decidir({ mensagem, confirmacao, opcao }) {
-  // Qualquer mensagem encerra o pedido. O texto de um botão de resposta nunca vale como "sim".
+/** Resolve o pedido em aberto, ou devolve null se a mensagem não é sobre ele. `naTela` é o id do que esta aba mostrou. */
+function decidir({ mensagem, confirmacao, opcao }, naTela) {
   const estado = ler()
-  const aberto = estado.pedido
-  estado.pedido = null
+  const { pedido, conversa } = estado
+  const aberto = pedido?.venceEm > Date.now() ? pedido : null
+  // O texto de um botão de resposta nunca vale como "sim"
   const frase = opcao ? '' : normalizar(mensagem)
   const aceita = confirmacao ? confirmacao.aceita === true : CONFIRMACOES.includes(frase)
   const recusa = confirmacao ? !aceita : RECUSAS.includes(frase)
   const duvida = !confirmacao && DUVIDAS.includes(frase)
-  const vale = aberto && aberto.venceEm > Date.now() && (!confirmacao || confirmacao.id === aberto.id)
-  if (!vale) {
+  const sobrePedido = aceita || recusa || duvida
+  const visto = confirmacao ? confirmacao.id : naTela
+  // Com duas abas, o pedido em aberto pode ser outro: a resposta só vale para o que a pessoa viu, e o outro continua
+  if (aberto && sobrePedido && visto !== aberto.id) return confirmacao ? SEM_EFEITO : mostrar(aberto, DE_OUTRA_ABA)
+  // Daqui em diante, qualquer mensagem encerra o pedido
+  estado.pedido = null
+  if (!sobrePedido) return null
+  if (!aberto) {
+    const jaMostrou = (id) => conversa.some(({ resposta }) => resposta.confirmacao?.id === id)
+    // Passou do prazo, ou o dia virou e a demo recomeçou
+    if (visto && (pedido?.id === visto || !jaMostrou(visto))) return VENCEU
     // Um "sim" repetido também cai aqui
-    const jaPediu = aberto || estado.conversa.some(({ resposta }) => resposta.confirmacao)
-    return confirmacao || (jaPediu && (aceita || recusa)) || (aberto && duvida) ? SEM_EFEITO : null
+    return visto || (!duvida && conversa.some(({ resposta }) => resposta.confirmacao)) ? SEM_EFEITO : null
   }
   if (duvida) return pedir(aberto.nome, aberto.dados, true)
   if (recusa) return { texto: `Tudo bem, não vou ${ACOES[aberto.nome].resumo(aberto.dados)}.` }
-  return aceita ? executar(aberto) : null
+  return executar(aberto)
 }
 
 function desfazer() {
@@ -334,8 +350,8 @@ const naoSei = () => ({
   opcoes: opcoes(...Object.values(PERGUNTAS)),
 })
 
-function pensar(mensagem) {
-  const decisao = decidir(mensagem)
+function pensar(mensagem, naTela) {
+  const decisao = decidir(mensagem, naTela)
   if (decisao) return decisao
   const frase = normalizar(mensagem.mensagem)
   const resposta = (RESPOSTAS.get(frase) ?? naoSei)()
@@ -345,13 +361,14 @@ function pensar(mensagem) {
 
 /**
  * O que a KORA responde a uma mensagem da tela: { texto, acoes, confirmacao, opcoes }. Uma mensagem que chega de novo,
- * porque a página recarregou no meio, recebe a mesma resposta: nada é feito duas vezes.
+ * porque a página recarregou no meio, recebe a mesma resposta: nada é feito duas vezes. `naTela` é o id do pedido que a
+ * aba mostrou por último, ou null.
  */
-export function responder(mensagem) {
+export function responder(mensagem, naTela) {
   return deUmaVez((estado) => {
     const repetida = estado.conversa.find(({ id }) => id === mensagem.id)
     if (repetida) return repetida.resposta
-    const resposta = pensar(mensagem)
+    const resposta = pensar(mensagem, naTela)
     estado.conversa = [...estado.conversa, { id: mensagem.id, mensagem: mensagem.mensagem, resposta }].slice(-MAXIMO_NA_CONVERSA)
     return resposta
   })

@@ -7,7 +7,7 @@ A tela da [KORA](https://github.com/Bernardoeleuterio/KORA), do commit `76c8bce`
 - `pontes/servidor.js`: o `WebSocket` e o `fetch` que a tela usa. Nada vai para a rede.
 - `pontes/roteiro.js`: as conversas prontas. Tudo o que cria, marca ou apaga só acontece depois do "sim". A KORA de verdade pergunta sempre antes de apagar ou mudar, e cria sem perguntar quando o pedido é simples e direto; aqui ela pergunta sempre, para a regra aparecer.
 - `pontes/estado.js`: a agenda, as notas, os lembretes e a conversa, todos inventados. Tudo é guardado de uma vez só: recarregar a página no meio não separa uma ação da resposta dela.
-- `pontes/conversa.js`: refaz a conversa quando a página recarrega. A KORA de verdade abre com a conversa vazia.
+- `pontes/conversa.js`: refaz a conversa quando a página recarrega (a KORA de verdade abre com a conversa vazia) e lembra qual pedido cada aba mostrou: com duas abas, o "sim" só vale para o pedido que a pessoa viu.
 - `pontes/partes-de-fora.js`: o que a tela espera das partes que não vieram.
 - `index.html`, `main.jsx` e `demo.css`: a página da KORA sem os botões do que não funciona aqui, com a barra das demos, as perguntas prontas e o "Restaurar".
 

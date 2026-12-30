@@ -1,5 +1,6 @@
 // O servidor da KORA, de mentira e dentro da página. Na tela copiada, WebSocket e fetch são estes (ver ligacoes.js):
 // nada do que se escreve aqui vai para a rede.
+import { mostrou, pedidoNaTela } from './conversa.js'
 import { painel, responder, resumoDoDia } from './roteiro.js'
 
 const ESPERA_AO_ABRIR_MS = 150
@@ -45,7 +46,9 @@ export class WebSocket extends EventTarget {
     setTimeout(() => {
       // Trocou de conexão no meio: a tela manda a mesma mensagem pela nova, e só ela pode valer
       if (this.readyState !== WebSocket.OPEN) return
-      this.#dizer({ tipo: 'resposta', id: mensagem.id, ...responder(mensagem) })
+      const resposta = responder(mensagem, pedidoNaTela())
+      mostrou(resposta)
+      this.#dizer({ tipo: 'resposta', id: mensagem.id, ...resposta })
     }, ESPERA_DA_RESPOSTA_MS)
   }
 
