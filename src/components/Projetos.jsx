@@ -27,9 +27,10 @@ function Visual({ visual }) {
 }
 
 function Links({ repo, live }) {
+  if (!repo && !live) return null;
   return (
     <div className="links">
-      <a href={repo} target="_blank" rel="noreferrer" aria-label="Código no GitHub"><FaGithub /> Código</a>
+      {repo && <a href={repo} target="_blank" rel="noreferrer" aria-label="Código no GitHub"><FaGithub /> Código</a>}
       {live && <a href={live} target="_blank" rel="noreferrer" aria-label="Ver online"><FiExternalLink /> Ver online</a>}
     </div>
   );

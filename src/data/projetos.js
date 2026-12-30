@@ -17,7 +17,6 @@ export const destaques = [
       "280 horas em 15 semanas, do requisito ao treinamento",
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "PL/pgSQL"],
-    repo: `${GH}/Projeto-Extensao-Montesc`,
     visual: {
       tipo: "terminal",
       linhas: [
