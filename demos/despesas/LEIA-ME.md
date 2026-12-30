@@ -15,3 +15,4 @@ Depois da cópia, estes arquivos de `original/` receberam consertos que ainda n�
 
 - Arquivo de importação feito para travar a página: `app/importar/importar.tsx`, `lib/importar/csv.ts`, `lib/importar/ofx.ts`, `lib/importar/importar.ts`, `lib/dados/demo.ts` e `lib/dados/repositorio.ts`. O `criarLancamentos` novo precisa também da versão do Supabase.
 - Mês absurdo no endereço dos relatórios: `app/relatorios/relatorios.tsx` e `lib/relatorios.ts`.
+- Fatura de exemplo importada duas vezes: `lib/importar/exemplo-fatura.ts`.
