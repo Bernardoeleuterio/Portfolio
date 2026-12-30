@@ -9,12 +9,11 @@ export const destaques = [
     titulo: "Sistema de Estoque, Serviços e Financeiro",
     tag: "Em produção · Extensão universitária",
     resumo:
-      "Sistema de estoque, ordens de serviço e financeiro que fiz para a Eletro Comercial Montesc, empresa de instalação elétrica de Itajaí, como projeto de extensão da faculdade. Levantei os requisitos com o cliente, implantei e treinei a equipe presencialmente.",
+      "Sistema de estoque, ordens de serviço e financeiro que fiz para a Eletro Comercial Montesc, empresa de instalação elétrica de Itajaí, como projeto de extensão da faculdade. Levantei os requisitos com o cliente, desenvolvi e implantei.",
     pontos: [
       "Regras de negócio no banco (triggers e funções PL/pgSQL) com Row Level Security",
       "Fluxo de caixa, DRE, curva ABC e leitura de código de barras",
       "101 testes automatizados das regras e das permissões",
-      "280 horas em 15 semanas, do requisito ao treinamento",
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "PL/pgSQL"],
     repo: `${GH}/sistema-estoque-financeiro`,

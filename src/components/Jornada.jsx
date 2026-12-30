@@ -2,7 +2,7 @@ import SectionTitle from "./Section";
 
 const itens = [
   { quando: "2026 — hoje", titulo: "Projetos próprios em produção", texto: "Buscador de Vagas rodando todo dia no GitHub Actions, Gerenciador de Despesas usado pela família e o assistente KORA." },
-  { quando: "ago — dez 2026", titulo: "Projeto de extensão · Empresa de instalação elétrica", texto: "Sistema de estoque, ordens de serviço e financeiro: requisitos, banco, telas, implantação e treinamento presencial da equipe (280 h)." },
+  { quando: "ago — dez 2026", titulo: "Projeto de extensão · Empresa de instalação elétrica", texto: "Sistema de estoque, ordens de serviço e financeiro: requisitos, banco, telas e implantação." },
   { quando: "2024 — 2028", titulo: "Engenharia de Software · Instituto Infnet", texto: "Projetos em Java, C#, React, Python e bancos de dados ao longo do curso." },
   { quando: "Antes", titulo: "Técnico em Informática · Senai/SC", texto: "Base em programação, redes e manutenção que me trouxe para o desenvolvimento." },
 ];
