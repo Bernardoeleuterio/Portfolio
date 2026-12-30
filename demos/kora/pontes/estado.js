@@ -1,5 +1,7 @@
 // A agenda, as notas e os lembretes inventados, e a conversa. Mudam de verdade durante a visita e ficam só neste navegador.
 
+import { formatoCerto } from './formato.js'
+
 export const PREFIXO = 'demo-kora:'
 const CHAVE = `${PREFIXO}estado`
 
@@ -59,7 +61,8 @@ function carregar() {
     // Começa de novo
   }
   // A agenda é sempre a de hoje: no dia seguinte, a demo recomeça
-  return guardado?.dia === dia() ? { ...comecar(), ...guardado } : comecar()
+  const inicial = comecar()
+  return guardado?.dia === inicial.dia && formatoCerto(guardado, inicial) ? guardado : inicial
 }
 
 function guardar(estado) {
