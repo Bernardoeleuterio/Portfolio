@@ -15,7 +15,7 @@ const VIAGEM = 'Estou arrumando a mala da viagem.'
 const DESFAZER = 'Desfaz isso.'
 
 const NOTA_DO_MERCADO = 'Casa/Lista do mercado.md'
-const NOTA_DOS_LEMBRETES = 'Memoria/Lembretes.md'
+const NOTA_DOS_LEMBRETES = 'Memória/Lembretes.md'
 
 // Só a frase inteira conta: "sim, mas muda o horário" não é um "sim"
 const CONFIRMACOES = [

@@ -24,5 +24,8 @@
   .legenda, [data-estado="ocioso"] .legenda { min-height: 34px; padding-top: 0; }
 }
 
+/* Aqui o resumo só aparece quando alguém pede: não há o que ligar nem desligar */
+.bom-dia > .bom-dia-link { display: none; }
+
 /* Sem o "Ouvir", o primeiro botão do resumo é o "Fechar", que não pede destaque */
 .bom-dia .pedido-botoes .hud-botao:first-child { background: none; color: var(--texto); font-weight: 400; }

@@ -30,7 +30,7 @@ function comecar() {
       evento('Apresentação do projeto', dia(1), '09:00', '10:00'),
       evento('Almoço com a turma', dia(1), '12:00', '13:30'),
     ],
-    pastas: { Estudos: 34, Projetos: 27, Ideias: 18, Receitas: 12, Casa: 9, Memoria: 4 },
+    pastas: { Estudos: 34, Projetos: 27, Ideias: 18, Receitas: 12, Casa: 9, Memória: 4 },
     notas: [
       { caminho: 'Projetos/Roteiro da apresentação.md', alterada_em: haDias(0) },
       { caminho: 'Estudos/Resumo de redes.md', alterada_em: haDias(1) },
