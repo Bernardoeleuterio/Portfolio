@@ -5,7 +5,7 @@ import './barra.css'
  * A barra no alto de toda demo: a volta ao portfólio e o aviso de que os dados são inventados. Fica presa no alto, e a
  * altura dela vai para --altura-da-barra, para o que a demo também prender no alto parar logo abaixo.
  */
-export function BarraDaDemo() {
+export function BarraDaDemo({ aviso = 'Demonstração: dados inventados, nada sai do seu navegador' }) {
   const barra = useRef(null)
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function BarraDaDemo() {
     <aside ref={barra} className="barra-da-demo" aria-label="Demonstração">
       {/* Link comum, sem o roteador da demo: o portfólio é outra página */}
       <a href="/#projetos">← Voltar ao portfólio</a>
-      <span>Demonstração: dados inventados, nada sai do seu navegador</span>
+      <span>{aviso}</span>
     </aside>
   )
 }

@@ -74,6 +74,7 @@ export const destaques = [
     ],
     stack: ["Python", "FastAPI", "WebSocket", "Gemini", "Docker", "PWA"],
     repo: `${GH}/KORA`,
+    demo: "/demos/kora/",
     visual: {
       tipo: "terminal",
       titulo: "kora — exemplo de conversa",

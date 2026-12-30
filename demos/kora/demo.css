@@ -1,0 +1,28 @@
+/* Só o que a demo tem de diferente da tela da KORA */
+:root {
+  --barra-fundo: #0b0807;
+  --barra-texto: var(--texto);
+  --barra-linha: var(--linha);
+}
+.hud { height: calc(100dvh - var(--altura-da-barra, 34px)); }
+
+/* Aqui o globo não abre o microfone */
+#orbe { cursor: default; }
+
+/* As perguntas prontas são o caminho da demo: ficam sempre à mostra */
+.sugestoes, .com-conversa .sugestoes { display: flex; }
+@media (min-width: 960px) {
+  .sugestoes { flex-wrap: wrap; justify-content: center; }
+  /* O resumo do dia não esconde a explicação de como começar */
+  #chat:has(.bom-dia) #boas-vindas { display: block; }
+}
+@media (max-width: 959px) {
+  /* O globo devolve à conversa o espaço da barra e das perguntas */
+  .com-conversa .palco { height: 18dvh; }
+}
+@media (min-width: 960px) and (max-height: 800px) {
+  .legenda, [data-estado="ocioso"] .legenda { min-height: 34px; padding-top: 0; }
+}
+
+/* Sem o "Ouvir", o primeiro botão do resumo é o "Fechar", que não pede destaque */
+.bom-dia .pedido-botoes .hud-botao:first-child { background: none; color: var(--texto); font-weight: 400; }

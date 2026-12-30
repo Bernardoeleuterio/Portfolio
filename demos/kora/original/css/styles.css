@@ -1,0 +1,213 @@
+@property --cor { syntax: "<color>"; inherits: true; initial-value: #ff6a1a; }
+
+/* Tudo em laranja: o estado muda o brilho e o movimento do globo, e a cor é sempre a mesma.
+   Amarelo (--aviso) é aviso ou pedido esperando; vermelho (--perigo) é o que apaga. */
+:root {
+    --cor: #ff6a1a;
+    --sobre-cor: #140606;
+    --fundo: #050302;
+    --painel: color-mix(in oklab, #080808 95%, var(--cor));
+    --linha: color-mix(in oklab, #221918 82%, var(--cor));
+    --realce: color-mix(in oklab, var(--cor) 72%, white);
+    --texto: #f5eeec;
+    --apagado: #b3a19e;
+    --aviso: #ffd166;
+    --perigo: #ff8f9c;
+    --raio: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+    background: var(--fundo);
+    color: var(--texto);
+    font: 400 16px/1.5 "Saira", system-ui, sans-serif;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--realce); outline-offset: 2px; }
+.icone { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.hud {
+    height: 100dvh;
+    display: grid;
+    gap: 14px 28px;
+    padding: 18px 24px 20px;
+    grid-template: "topo topo topo" auto "lateral centro conversa" minmax(0, 1fr) "lateral pe conversa" auto / 310px minmax(0, 1fr) 400px;
+}
+
+/* Topo */
+.topo { grid-area: topo; display: flex; align-items: center; gap: 18px; min-height: 40px; }
+.marca { font-size: 25px; font-weight: 600; font-stretch: 125%; letter-spacing: .2em; line-height: 1; }
+.conexao { color: var(--apagado); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.conexao::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cor); box-shadow: 0 0 10px var(--cor); }
+.conexao.conectando::before { background: var(--aviso); box-shadow: none; animation: piscar 1.2s ease-in-out infinite; }
+@keyframes piscar { 50% { opacity: .25; } }
+.proximo { display: none; }
+.botao-voz { margin-left: auto; display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px; border-radius: var(--raio); font-size: 14px; color: var(--apagado); }
+.botao-voz:hover { background: var(--painel); color: var(--texto); }
+.botao-voz .voz-ligada, .botao-voz.hud-botao-voz-ativa .voz-desligada { display: none; }
+.botao-voz.hud-botao-voz-ativa .voz-ligada { display: inline; }
+.botao-voz.hud-botao-voz-ativa { color: var(--realce); }
+
+/* Painéis: cantos marcados do Ultron, acesos só no painel em uso */
+.painel { position: relative; min-height: 0; padding: 14px 18px 16px; background: color-mix(in oklab, var(--painel) 82%, transparent); border: 1px solid var(--linha); border-radius: var(--raio); }
+.painel::before, .painel::after { content: ""; position: absolute; width: 22px; height: 22px; border: 2px solid var(--cor); opacity: .45; transition: opacity .4s, width .4s, height .4s; pointer-events: none; }
+.painel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: var(--raio); }
+.painel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: var(--raio); }
+.painel.em-uso::before, .painel.em-uso::after { opacity: 1; width: 54px; height: 54px; }
+.painel > header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.painel h2 { font-size: 15px; font-weight: 600; }
+.painel > header span { font-size: 14px; color: var(--apagado); }
+
+.lateral { grid-area: lateral; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+#painel-hoje { display: flex; flex-direction: column; flex: 0 1 auto; max-height: 38%; }
+.agenda, .notas { list-style: none; padding: 0; }
+.agenda { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linha) transparent; }
+.lateral .vazio { display: block; }
+.agenda li { display: grid; grid-template-columns: 50px 1fr auto; gap: 4px; padding: 7px 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.agenda li + li { border-top: 1px solid var(--linha); }
+.agenda time, .agenda small { color: var(--apagado); font-size: 14px; }
+.agenda .passou { opacity: .5; }
+.agenda .agora time, .agenda .agora small { color: var(--realce); }
+.agenda .agora strong { font-weight: 600; }
+.agenda strong { font-weight: 400; overflow-wrap: anywhere; }
+
+.painel-palacio { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 130px; }
+.comodos { list-style: none; padding: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linha) transparent; }
+.comodos li { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 15px; }
+/* O mesmo ponto com aro que cada nota é no globo */
+.comodos li::before { content: ""; flex: none; width: 9px; height: 9px; border: 1.5px solid var(--cor); border-radius: 50%; }
+.comodos li > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comodos li > :last-child { flex: none; padding-right: 2px; color: var(--apagado); font-variant-numeric: tabular-nums; }
+.comodos .acesa { font-weight: 600; }
+.comodos .acesa > :last-child { color: var(--realce); }
+.comodos .acesa::before { background: var(--cor); box-shadow: 0 0 9px var(--cor); }
+.palacio-uso { margin-top: 8px; font-size: 14px; color: var(--apagado); min-height: 21px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notas li { font-size: 15px; padding: 5px 0; display: flex; justify-content: space-between; gap: 12px; }
+.notas a { color: inherit; text-decoration: none; }
+.notas a:hover { color: var(--realce); }
+.notas li > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notas span:last-child { color: var(--apagado); font-size: 14px; flex: none; }
+
+/* Centro */
+.centro { grid-area: centro; display: flex; flex-direction: column; align-items: center; min-height: 0; text-align: center; }
+.relogio p { color: var(--apagado); font-size: 15px; }
+.relogio time { display: block; font-size: clamp(48px, 8.4vh, 84px); font-weight: 200; line-height: 1.02; font-variant-numeric: tabular-nums; }
+.palco { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; container-type: size; }
+#orbe { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); border-radius: 50%; cursor: pointer; }
+.estado { font-size: 17px; font-weight: 600; font-stretch: 125%; letter-spacing: .12em; color: var(--realce); }
+.estado span { display: none; }
+[data-estado="ocioso"] .estado [data-para="ocioso"], [data-estado="ouvindo"] .estado [data-para="ouvindo"], [data-estado="pensando"] .estado [data-para="pensando"], [data-estado="falando"] .estado [data-para="falando"] { display: inline; }
+.legenda { min-height: 60px; max-width: 34em; padding: 6px 12px 0; font-size: 18px; line-height: 1.45; text-wrap: balance; }
+[data-estado="ocioso"] .legenda { color: var(--apagado); font-size: 16px; }
+
+/* Entrada */
+.pe { grid-area: pe; width: 100%; max-width: 680px; justify-self: center; }
+.formulario { display: flex; align-items: center; gap: 4px; padding: 6px; background: var(--painel); border: 1px solid var(--linha); border-radius: 16px; transition: border-color .3s; }
+.formulario:focus-within { border-color: var(--cor); }
+#campo-mensagem { flex: 1; min-width: 0; height: 46px; padding: 0 6px; background: none; border: 0; outline: 0; }
+#campo-mensagem::placeholder { color: var(--apagado); opacity: 1; }
+.botao { width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; color: var(--apagado); flex: none; }
+.botao:hover { color: var(--texto); background: var(--linha); }
+.botao-mic, .botao-mic:hover { background: var(--cor); color: var(--sobre-cor); }
+.mic-ouvindo, [data-estado="ouvindo"] .mic-parado { display: none; }
+[data-estado="ouvindo"] .mic-ouvindo { display: block; }
+.sugestoes { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.sugestoes button { min-height: 38px; padding: 0 15px; border: 1px solid var(--linha); border-radius: var(--raio); font-size: 14px; color: var(--apagado); white-space: nowrap; }
+.sugestoes button:hover { color: var(--texto); border-color: var(--cor); }
+
+/* Conversa */
+.painel-conversa { grid-area: conversa; display: flex; flex-direction: column; padding-right: 6px; }
+#chat { flex: 1; min-height: 0; overflow-y: auto; padding-right: 12px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: var(--linha) transparent; }
+.vazio { color: var(--apagado); font-size: 15px; }
+.mensagem { overflow-wrap: anywhere; animation: aparecer .25s ease-out; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(4px); } }
+.mensagem-usuario { align-self: flex-end; max-width: 85%; padding: 9px 14px; background: var(--linha); border-radius: 14px 14px 3px 14px; white-space: pre-wrap; }
+.mensagem-kora { align-self: stretch; }
+.mensagem-sistema { color: var(--apagado); font-size: 14px; }
+.aviso { margin-top: 8px; color: var(--aviso); font-size: 14px; }
+
+.mensagem-texto > * + * { margin-top: 8px; }
+.mensagem-texto :is(ul, ol) { padding-left: 20px; }
+.mensagem-texto :is(h1, h2, h3, h4) { font-size: 17px; font-weight: 600; }
+.mensagem-texto strong { font-weight: 600; }
+.mensagem-texto a { color: var(--realce); text-underline-offset: 3px; }
+.mensagem-texto code { font: 14px/1.5 Consolas, ui-monospace, monospace; }
+.mensagem-texto :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: var(--linha); }
+.mensagem-texto blockquote { padding-left: 12px; border-left: 2px solid var(--cor); color: var(--apagado); }
+.mensagem-texto hr { border: 0; border-top: 1px solid var(--linha); }
+.bloco-codigo { position: relative; }
+.bloco-codigo pre { padding: 42px 12px 12px; overflow-x: auto; border: 1px solid var(--linha); border-radius: var(--raio); background: #0a0707; }
+.botao-copiar { position: absolute; top: 6px; right: 6px; min-height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; color: var(--apagado); }
+.botao-copiar:hover { color: var(--texto); background: var(--linha); }
+.tabela-rolavel, .diagrama { overflow-x: auto; }
+.mensagem-texto table { border-collapse: collapse; font-size: 15px; }
+.mensagem-texto :is(th, td) { padding: 5px 10px; border: 1px solid var(--linha); text-align: left; overflow-wrap: normal; }
+
+.acoes { list-style: none; padding: 0; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--apagado); }
+a.acao { color: var(--realce); text-underline-offset: 3px; }
+
+/* Botões dentro da conversa: pedido de confirmação e respostas prontas */
+.hud-botao { min-height: 44px; padding: 8px 16px; border: 1px solid var(--cor); border-radius: var(--raio); font-size: 15px; color: var(--texto); }
+.hud-botao:hover:not(:disabled) { background: color-mix(in oklab, var(--cor) 28%, transparent); }
+:disabled { opacity: .45; cursor: not-allowed; }
+.pedido { margin-top: 12px; padding: 12px 14px 14px; border: 1px solid var(--aviso); border-radius: var(--raio); }
+.pedido h3 { margin-bottom: 6px; font-size: 16px; font-weight: 600; color: var(--aviso); }
+.pedido dl { margin-bottom: 12px; font-size: 15px; }
+.pedido dt { font-size: 14px; color: var(--apagado); }
+.pedido dd { max-height: 12rem; margin-bottom: 6px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pedido-botoes { display: flex; gap: 10px; }
+.pedido-botoes .hud-botao:first-child { background: var(--cor); color: var(--sobre-cor); font-weight: 600; }
+
+/* A hora em uma linha só, para o globo crescer. Mais estreito que isso, a data não cabe ao lado. */
+@media (min-width: 1241px) {
+    .relogio { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 22px; width: 100%; }
+    .relogio > :first-child { text-align: right; }
+    .relogio > :last-child { text-align: left; }
+    .relogio time { font-size: 46px; line-height: 1.1; }
+}
+@media (max-height: 800px) and (min-width: 960px) {
+    .painel-notas { display: none; }
+    .sugestoes { display: none; }
+}
+@media (max-width: 1240px) and (min-width: 960px) {
+    .hud { grid-template-columns: 260px minmax(0, 1fr) 320px; gap: 14px 18px; }
+    .relogio time { font-size: 52px; }
+    .sugestoes { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+}
+
+/* Celular e janela estreita: núcleo em cima, conversa embaixo */
+@media (max-width: 959px) {
+    .hud { grid-template: "topo" auto "centro" minmax(0, 1fr) "pe" auto / minmax(0, 1fr); gap: 8px; padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }
+    .lateral, .painel-conversa { display: none; }
+    .marca { font-size: 20px; }
+    .conexao { font-size: 0; gap: 0; }
+    .botao-voz { padding: 0; width: 44px; height: 44px; justify-content: center; }
+    .botao-voz span { display: none !important; }
+    .conexao.conectando { font-size: 14px; gap: 8px; margin-right: auto; }
+    .conexao.conectando + .proximo { display: none; }
+    .proximo { display: block; flex: 1; font-size: 14px; color: var(--apagado); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .botao-voz { margin-left: 0; }
+    .relogio time { font-size: 60px; }
+    .legenda { min-height: 84px; font-size: 22px; font-weight: 300; line-height: 1.35; }
+    [data-estado="ocioso"] .legenda { font-size: 16px; min-height: 50px; }
+    .sugestoes { justify-content: flex-start; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px; scrollbar-width: none; }
+
+    /* Com conversa: o núcleo encolhe, o relógio sai e a lista de mensagens ocupa o resto */
+    .com-conversa .hud { grid-template: "topo" auto "centro" auto "conversa" minmax(0, 1fr) "pe" auto / minmax(0, 1fr); }
+    .com-conversa .painel-conversa { display: flex; padding: 0; border: 0; background: none; }
+    .com-conversa .painel-conversa > header, .com-conversa .painel-conversa::before, .com-conversa .painel-conversa::after, .com-conversa .relogio, .com-conversa .legenda, .com-conversa .sugestoes { display: none; }
+    .com-conversa .palco { flex: none; height: 27dvh; transition: height .4s; }
+    .com-conversa .estado { font-size: 14px; }
+    /* Na conversa por voz ela ouve a cada fala: crescer sempre faria a tela pular. */
+    .com-conversa[data-estado="ouvindo"]:not([data-conversa]) .palco { height: 40dvh; }
+    #chat { padding: 0 0 14px; scrollbar-width: none; mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mensagem, .conexao.conectando::before { animation: none; }
+}

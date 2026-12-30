@@ -19,6 +19,7 @@ Os projetos ficam em [`src/data/projetos.js`](src/data/projetos.js): para adicio
 Projetos com `demo` na lista abrem numa página própria do portfólio, só no navegador e com dados inventados. Cada pasta de [`demos/`](demos) com um `index.html` vira uma página, com CSS e JavaScript separados dos do portfólio:
 
 - [`demos/despesas`](demos/despesas/LEIA-ME.md) — Gerenciador de Despesas, em `/demos/despesas/`
+- [`demos/kora`](demos/kora/LEIA-ME.md) — KORA, em `/demos/kora/`, com respostas prontas
 
 Para uma demo nova: crie a pasta com o `index.html`, use a `BarraDaDemo` de `demos/_comum`, repita no [`vercel.json`](vercel.json) a regra de `rewrites` com o nome dela (só se ela tiver endereços internos) e ponha `demo: "/demos/nome/"` no projeto. A CSP de `/demos/` já vale para todas: nenhuma conversa com outro site.
 
