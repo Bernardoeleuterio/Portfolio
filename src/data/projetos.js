@@ -17,7 +17,7 @@ export const destaques = [
       "280 horas em 15 semanas, do requisito ao treinamento",
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "PL/pgSQL"],
-    // Sem repositório público por enquanto: para o link "Código" aparecer, é só pôr aqui o repo, como nos outros.
+    repo: `${GH}/sistema-estoque-financeiro`,
     visual: {
       tipo: "terminal",
       linhas: [
