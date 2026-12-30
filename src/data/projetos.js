@@ -59,7 +59,7 @@ export const destaques = [
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS", "PWA", "Playwright"],
     repo: `${GH}/Gerenciador-de-Despesas`,
-    live: "https://gerenciador-de-despesas-demo.vercel.app/",
+    demo: "/demos/despesas/",
     visual: { tipo: "celular", img: despesasImg, alt: "Tela do mês no Gerenciador de Despesas" },
   },
   {

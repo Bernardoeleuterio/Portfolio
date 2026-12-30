@@ -14,6 +14,14 @@ Meu portfólio de desenvolvedor, feito com React e Vite, sem biblioteca de UI.
 
 Os projetos ficam em [`src/data/projetos.js`](src/data/projetos.js): para adicionar ou trocar um, é só editar a lista.
 
+## Demos
+
+Projetos com `demo` na lista abrem numa página própria do portfólio, só no navegador e com dados inventados. Cada pasta de [`demos/`](demos) com um `index.html` vira uma página, com CSS e JavaScript separados dos do portfólio:
+
+- [`demos/despesas`](demos/despesas/LEIA-ME.md) — Gerenciador de Despesas, em `/demos/despesas/`
+
+Para uma demo nova: crie a pasta com o `index.html`, use a `BarraDaDemo` de `demos/_comum`, repita no [`vercel.json`](vercel.json) a regra de `rewrites` com o nome dela (só se ela tiver endereços internos) e ponha `demo: "/demos/nome/"` no projeto. A CSP de `/demos/` já vale para todas: nenhuma conversa com outro site.
+
 ## Rodar localmente
 
 ```bash

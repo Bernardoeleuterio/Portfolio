@@ -1,7 +1,7 @@
 import SectionTitle from "./Section";
 import { destaques, outros } from "../data/projetos";
 import { FaGithub } from "react-icons/fa";
-import { FiExternalLink, FiFolder, FiCheck } from "react-icons/fi";
+import { FiExternalLink, FiFolder, FiCheck, FiPlay } from "react-icons/fi";
 
 function Visual({ visual }) {
   if (visual.tipo === "celular") {
@@ -26,11 +26,12 @@ function Visual({ visual }) {
   );
 }
 
-function Links({ repo, live }) {
-  if (!repo && !live) return null;
+function Links({ repo, demo, live }) {
+  if (!repo && !demo && !live) return null;
   return (
     <div className="links">
       {repo && <a href={repo} target="_blank" rel="noreferrer" aria-label="Código no GitHub"><FaGithub /> Código</a>}
+      {demo && <a href={demo}><FiPlay aria-hidden="true" /> Abrir demo</a>}
       {live && <a href={live} target="_blank" rel="noreferrer" aria-label="Ver online"><FiExternalLink /> Ver online</a>}
     </div>
   );
@@ -54,7 +55,7 @@ export default function Projetos() {
                   {p.pontos.map((pt) => <li key={pt}><FiCheck aria-hidden="true" /> {pt}</li>)}
                 </ul>
                 <ul className="stack mono">{p.stack.map((s) => <li key={s}>{s}</li>)}</ul>
-                <Links repo={p.repo} live={p.live} />
+                <Links repo={p.repo} demo={p.demo} live={p.live} />
               </div>
             </article>
           ))}
@@ -66,7 +67,7 @@ export default function Projetos() {
             <article className="card reveal" key={p.titulo}>
               <div className="card__top">
                 <FiFolder className="card__icon" aria-hidden="true" />
-                <Links repo={p.repo} live={p.live} />
+                <Links repo={p.repo} demo={p.demo} live={p.live} />
               </div>
               <h4>{p.titulo}</h4>
               <p>{p.desc}</p>
