@@ -354,6 +354,14 @@ export class RepositorioDemo implements Repositorio {
     return semSequencia(lancamento);
   }
 
+  async criarLancamentos(novos: NovoLancamento[]): Promise<Lancamento[]> {
+    const todos = novos.map(validarNovoLancamento);
+    for (const dados of todos) this.conferirReferencias(dados);
+    const criados = todos.map((dados) => this.guardar(dados, null));
+    this.salvar();
+    return criados.map(semSequencia);
+  }
+
   async criarParcelas(parcelas: NovoLancamento[]): Promise<Lancamento[]> {
     const todas = validarParcelas(parcelas);
     for (const dados of todas) this.conferirReferencias(dados);

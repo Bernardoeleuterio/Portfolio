@@ -31,8 +31,13 @@ function decodificarXml(texto: string): string {
 
 /** Extrai o valor de uma tag OFX (tanto SGML `<TAG>valor\n` quanto XML `<TAG>valor</TAG>`). */
 function lerTagOfx(bloco: string, tag: string): string | null {
-  const xml = new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "i").exec(bloco);
-  if (xml) return decodificarXml(xml[1].trim());
+  // Procura a abertura uma vez e o fecho uma vez: com "[\s\S]*?" no meio, um arquivo com a mesma tag aberta
+  // milhares de vezes e nenhum fecho faria reler o resto do arquivo a cada uma.
+  const abertura = new RegExp(`<${tag}>`, "i").exec(bloco);
+  if (!abertura) return null;
+  const resto = bloco.slice(abertura.index + abertura[0].length);
+  const fecho = resto.search(new RegExp(`</${tag}>`, "i"));
+  if (fecho >= 0) return decodificarXml(resto.slice(0, fecho).trim());
   const sgml = new RegExp(`<${tag}>([^<\\r\\n]+)`, "i").exec(bloco);
   if (sgml) return decodificarXml(sgml[1].trim());
   return null;
@@ -79,5 +84,5 @@ export function parsearOfx(conteudo: string): ResultadoOfx {
     });
   }
 
-  return { transacoes, ignoradas, nomeBanco };
+  return { transacoes, ignoradas, nomeBanco: nomeBanco?.slice(0, 80) ?? null };
 }

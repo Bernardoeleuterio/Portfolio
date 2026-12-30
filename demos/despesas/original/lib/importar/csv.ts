@@ -37,6 +37,9 @@ export interface TransacaoBruta {
 
 const TETO_CENTAVOS = 1_000_000_000;
 
+/** Nenhum valor de verdade passa disto. Em textos enormes, as expressões daqui travariam a página. */
+const MAXIMO_DE_LETRAS_NO_VALOR = 40;
+
 /** Confere se AAAA-MM-DD é uma data válida do calendário (recusa 2026-02-30). */
 export function dataCalendarioValida(ano: number, mes: number, dia: number): string | null {
   if (ano < 1900 || ano > 2999 || mes < 1 || mes > 12 || dia < 1) return null;
@@ -76,7 +79,7 @@ export function lerDataDoArquivo(texto: string): string | null {
  */
 export function lerValorComSinalCentavos(texto: string): number | null {
   let limpo = texto.trim().replace(/\u00a0/g, " ");
-  if (!limpo) return null;
+  if (!limpo || limpo.length > MAXIMO_DE_LETRAS_NO_VALOR) return null;
 
   let negativo = false;
   if (/^\(.*\)$/.test(limpo)) {
@@ -211,7 +214,7 @@ export function parsearCsv(conteudo: string): TabelaCsv {
 
   if (linhas.length === 0) return { separador, cabecalhos: [], linhas: [] };
   const [cabecalhos, ...dados] = linhas;
-  return { separador, cabecalhos, linhas: dados };
+  return { separador, cabecalhos: cabecalhos.map((coluna) => coluna.slice(0, 80)), linhas: dados };
 }
 
 function acharColuna(cabecalhos: readonly string[], candidatos: readonly string[]): number {

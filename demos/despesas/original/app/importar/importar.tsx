@@ -24,6 +24,9 @@ import {
 } from "@/lib/importar/csv";
 import { faturaDeExemploCsv } from "@/lib/importar/exemplo-fatura";
 import {
+  MAXIMO_DE_COLUNAS,
+  MAXIMO_DE_LANCAMENTOS,
+  TAMANHO_MAXIMO_DO_ARQUIVO,
   janelaDeDuplicados,
   montarPreviaDeImportacao,
   novosLancamentosDaImportacao,
@@ -131,8 +134,23 @@ export function Importar() {
     };
   }, []);
 
+  const recusar = useCallback((motivo: string) => {
+    setErroArquivo(motivo);
+    setAvisoMapeamento(null);
+    setImportados(null);
+    setArquivo(null);
+    setItens([]);
+  }, []);
+
   const atualizarPrevia = useCallback(
     async (transacoes: TransacaoBruta[], totalIgnoradas: number, dados: Dados) => {
+      if (transacoes.length > MAXIMO_DE_LANCAMENTOS) {
+        recusar(
+          `Esse arquivo tem ${transacoes.length.toLocaleString("pt-BR")} lançamentos, e dá para importar até ` +
+            `${MAXIMO_DE_LANCAMENTOS.toLocaleString("pt-BR")} por vez. Baixe um período menor no banco e tente de novo.`,
+        );
+        return;
+      }
       setCarregandoPrevia(true);
       setErroArquivo(null);
       setImportados(null);
@@ -154,7 +172,7 @@ export function Importar() {
         setCarregandoPrevia(false);
       }
     },
-    [],
+    [recusar],
   );
 
   async function abrirConteudo(conteudo: string, nome: string, dados: Dados) {
@@ -165,9 +183,7 @@ export function Importar() {
     if (ehArquivoOfx(conteudo, nome)) {
       const res = parsearOfx(conteudo);
       if (res.transacoes.length === 0) {
-        setErroArquivo("Não encontrei lançamentos válidos nesse arquivo OFX.");
-        setArquivo(null);
-        setItens([]);
+        recusar("Não encontrei lançamentos válidos nesse arquivo OFX.");
         return;
       }
       setArquivo({
@@ -183,9 +199,11 @@ export function Importar() {
 
     const tabela = parsearCsv(conteudo);
     if (tabela.cabecalhos.length < 3 || tabela.linhas.length === 0) {
-      setErroArquivo("O CSV precisa ter cabeçalho e pelo menos três colunas (data, descrição e valor).");
-      setArquivo(null);
-      setItens([]);
+      recusar("O CSV precisa ter cabeçalho e pelo menos três colunas (data, descrição e valor).");
+      return;
+    }
+    if (tabela.cabecalhos.length > MAXIMO_DE_COLUNAS) {
+      recusar(`Esse CSV tem colunas demais para um extrato (o máximo é ${MAXIMO_DE_COLUNAS}). Confira se é o arquivo certo.`);
       return;
     }
 
@@ -206,6 +224,11 @@ export function Importar() {
   async function aoEscolherArquivo(evento: React.ChangeEvent<HTMLInputElement>, dados: Dados) {
     const file = evento.target.files?.[0];
     if (!file) return;
+    if (file.size > TAMANHO_MAXIMO_DO_ARQUIVO) {
+      evento.target.value = "";
+      recusar("Esse arquivo passa de 1 MB, grande demais para um extrato. Baixe um período menor no banco e tente de novo.");
+      return;
+    }
     const conteudo = await file.text();
     await abrirConteudo(conteudo, file.name, dados);
     evento.target.value = "";
@@ -253,9 +276,8 @@ export function Importar() {
     setErroArquivo(null);
     try {
       const repo = await obterRepositorio();
-      for (const novo of novos) {
-        await repo.criarLancamento(novo);
-      }
+      // De uma vez: um por um, cada lançamento gravaria a família inteira de novo
+      await repo.criarLancamentos(novos);
       setImportados(novos.length);
       setArquivo(null);
       setItens([]);

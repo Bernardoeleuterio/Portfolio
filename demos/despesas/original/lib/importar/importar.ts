@@ -9,6 +9,24 @@ import type { TransacaoBruta } from "./csv";
 /** Distância máxima em dias para considerar um lançamento como possível duplicado. */
 export const JANELA_DUPLICADO_DIAS = 2;
 
+/** Os dias da janela, do mais perto para o mais longe; empatou, primeiro o mais recente. */
+const DIAS_DA_JANELA = [0, 1, -1, 2, -2];
+
+/**
+ * Quantos lançamentos do mesmo valor, na mesma janela, têm a descrição comparada com a de cada transação. Passar
+ * disto só acontece em arquivo feito para travar a página.
+ */
+const MAXIMO_DE_COMPARACOES = 20;
+
+/** O maior arquivo aceito, em bytes: cabem anos de extrato. */
+export const TAMANHO_MAXIMO_DO_ARQUIVO = 1024 * 1024;
+
+/** Cada lançamento da prévia é uma linha com caixa e lista de categorias: com muito mais, a página trava. */
+export const MAXIMO_DE_LANCAMENTOS = 1000;
+
+/** Um extrato tem poucas colunas, e cada uma vira opção em três listas. */
+export const MAXIMO_DE_COLUNAS = 100;
+
 const RUÍDO_BANCARIO = new Set([
   "pag",
   "pago",
@@ -152,7 +170,15 @@ export function montarPreviaDeImportacao(
   existentes: readonly Lancamento[],
   catalogo: Catalogo,
 ): ItemDaPrevia[] {
-  const jaCasados = new Set<string>();
+  // Por tipo, valor e dia: cada transação olha só quem pode ser igual a ela, e não a família inteira
+  const chave = (tipo: string, valorCentavos: number, data: string) => `${tipo}|${valorCentavos}|${data}`;
+  const candidatos = new Map<string, Lancamento[]>();
+  for (const existente of existentes) {
+    const sua = chave(existente.tipo, existente.valorCentavos, existente.data);
+    const grupo = candidatos.get(sua);
+    if (grupo) grupo.push(existente);
+    else candidatos.set(sua, [existente]);
+  }
 
   return transacoes.map((t, indice) => {
     const categoriaId =
@@ -162,18 +188,20 @@ export function montarPreviaDeImportacao(
 
     // Procura o lançamento existente mais próximo em data que bate valor + tipo + descrição parecida
     let melhor: Lancamento | null = null;
-    let menorDistancia = JANELA_DUPLICADO_DIAS + 1;
-    for (const candidato of existentes) {
-      if (jaCasados.has(candidato.id)) continue;
-      if (candidato.tipo !== t.tipo || candidato.valorCentavos !== t.valorCentavos) continue;
-      const dist = diferencaEmDias(candidato.data, t.data);
-      if (dist > JANELA_DUPLICADO_DIAS || dist >= menorDistancia) continue;
-      if (!descricoesParecidas(candidato.descricao, t.descricao)) continue;
-      melhor = candidato;
-      menorDistancia = dist;
+    let faltamComparar = MAXIMO_DE_COMPARACOES;
+    for (const dias of DIAS_DA_JANELA) {
+      const grupo = candidatos.get(chave(t.tipo, t.valorCentavos, somarDias(t.data, dias)));
+      if (!grupo) continue;
+      const posicao = grupo
+        .slice(0, faltamComparar)
+        .findIndex((candidato) => descricoesParecidas(candidato.descricao, t.descricao));
+      if (posicao >= 0) {
+        // Casado, sai do grupo: não vale para outra transação
+        [melhor] = grupo.splice(posicao, 1);
+        break;
+      }
+      faltamComparar -= Math.min(grupo.length, faltamComparar);
     }
-
-    if (melhor) jaCasados.add(melhor.id);
 
     return {
       id: `imp-${indice}-${t.linha}`,

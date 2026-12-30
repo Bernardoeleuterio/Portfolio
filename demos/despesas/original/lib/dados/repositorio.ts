@@ -272,6 +272,8 @@ export interface Repositorio {
   /** Do dia `inicio` ao dia `fim` (`AAAA-MM-DD`), os dois inclusive; do mais recente para o mais antigo. */
   lancamentosEntre(inicio: string, fim: string): Promise<Lancamento[]>;
   criarLancamento(novo: NovoLancamento): Promise<Lancamento>;
+  /** Vários de uma vez, como na importação: ou entram todos, ou nenhum. Voltam na mesma ordem. */
+  criarLancamentos(novos: NovoLancamento[]): Promise<Lancamento[]>;
   alterarLancamento(id: string, mudancas: AlteracaoLancamento): Promise<Lancamento>;
   excluirLancamento(id: string): Promise<void>;
   /**
