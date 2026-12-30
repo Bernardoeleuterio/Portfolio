@@ -8,7 +8,7 @@ Meu portfólio de desenvolvedor, feito com React e Vite, sem biblioteca de UI.
 
 - **Início** — apresentação com efeito de digitação
 - **Sobre** — formação, números e tecnologias
-- **Projetos** — 4 em destaque (Montesc, Buscador de Vagas, Gerenciador de Despesas, KORA) e outros menores
+- **Projetos** — 4 em destaque (Estoque, Serviços e Financeiro, Buscador de Vagas, Gerenciador de Despesas, KORA) e outros menores
 - **Jornada** — linha do tempo
 - **Contato** — e-mail (com botão de copiar), WhatsApp, LinkedIn e GitHub
 

@@ -6,7 +6,7 @@ const GH = "https://github.com/Bernardoeleuterio";
 // Projetos em destaque: os mais completos, com problema real por trás.
 export const destaques = [
   {
-    titulo: "Sistema de Estoque e Financeiro — Montesc",
+    titulo: "Sistema de Estoque, Serviços e Financeiro",
     tag: "Em produção · Extensão universitária",
     resumo:
       "Sistema de estoque, ordens de serviço e financeiro feito para uma empresa de instalação elétrica de Itajaí. Levantei os requisitos com o cliente, implantei e treinei a equipe presencialmente.",
