@@ -9,7 +9,7 @@ export const destaques = [
     titulo: "Sistema de Estoque, Serviços e Financeiro",
     tag: "Em produção · Extensão universitária",
     resumo:
-      "Sistema de estoque, ordens de serviço e financeiro feito para uma empresa de instalação elétrica de Itajaí. Levantei os requisitos com o cliente, implantei e treinei a equipe presencialmente.",
+      "Sistema de estoque, ordens de serviço e financeiro que fiz para a Eletro Comercial Montesc, empresa de instalação elétrica de Itajaí, como projeto de extensão da faculdade. Levantei os requisitos com o cliente, implantei e treinei a equipe presencialmente.",
     pontos: [
       "Regras de negócio no banco (triggers e funções PL/pgSQL) com Row Level Security",
       "Fluxo de caixa, DRE, curva ABC e leitura de código de barras",
@@ -17,6 +17,7 @@ export const destaques = [
       "280 horas em 15 semanas, do requisito ao treinamento",
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "PL/pgSQL"],
+    // Sem repositório público por enquanto: para o link "Código" aparecer, é só pôr aqui o repo, como nos outros.
     visual: {
       tipo: "terminal",
       linhas: [
