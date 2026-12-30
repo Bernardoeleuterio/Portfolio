@@ -6,9 +6,11 @@ import Jornada from "./components/Jornada";
 import Contato from "./components/Contato";
 import Footer from "./components/Footer";
 import useReveal from "./hooks/useReveal";
+import useTrechoDoEndereco from "./hooks/useTrechoDoEndereco";
 
 export default function App() {
   useReveal();
+  useTrechoDoEndereco();
   return (
     <>
       <Navbar />
