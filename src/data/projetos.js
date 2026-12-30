@@ -105,12 +105,6 @@ export const outros = [
     live: "https://meu-bebe-snowy.vercel.app/",
   },
   {
-    titulo: "Chatbot FURIA",
-    desc: "Desafio técnico da FURIA Tech: chatbot para fãs do time de CS, com correspondência de palavras-chave e normalização de acentos.",
-    stack: ["React", "Vite", "JavaScript"],
-    repo: `${GH}/ChatBot-Furia`,
-  },
-  {
     titulo: "API REST de Tarefas",
     desc: "API REST em Java com Javalin para gerenciar tarefas, com testes JUnit e um cliente Java que consome a API.",
     stack: ["Java", "Javalin", "JUnit", "Gradle"],
