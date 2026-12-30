@@ -14,3 +14,4 @@ Para atualizar, copie de novo os arquivos de `original/`, confira se surgiu algu
 Depois da cópia, estes arquivos de `original/` receberam consertos que ainda não estão no repositório do Gerenciador. Leve-os para lá antes de copiar de novo:
 
 - Arquivo de importação feito para travar a página: `app/importar/importar.tsx`, `lib/importar/csv.ts`, `lib/importar/ofx.ts`, `lib/importar/importar.ts`, `lib/dados/demo.ts` e `lib/dados/repositorio.ts`. O `criarLancamentos` novo precisa também da versão do Supabase.
+- Mês absurdo no endereço dos relatórios: `app/relatorios/relatorios.tsx` e `lib/relatorios.ts`.

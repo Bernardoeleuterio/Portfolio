@@ -54,7 +54,8 @@ export function mesesDaEvolucao(lancamentos: readonly Lancamento[], fim: string)
     if (mes >= maisAntigo && mes < primeiro) primeiro = mes;
   }
   const meses: string[] = [];
-  for (let mes = primeiro; mes <= fim; mes = mesSeguinte(mes)) meses.push(mes);
+  // Conta os meses em vez de só comparar os textos: "10000-01" vem antes de "9999-12", e a lista não acabaria
+  for (let mes = primeiro; mes <= fim && meses.length < MESES_DA_EVOLUCAO.maximo; mes = mesSeguinte(mes)) meses.push(mes);
   return meses;
 }
 

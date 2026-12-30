@@ -13,6 +13,7 @@ import * as orcamento from './original/app/orcamento/page.tsx'
 import * as relatorios from './original/app/relatorios/page.tsx'
 import * as telegram from './original/app/telegram/page.tsx'
 import Link from './pontes/link.jsx'
+import { ProtecaoDeErro } from './ProtecaoDeErro.jsx'
 import { rolarSeMudouDeTela, usePathname } from './pontes/roteador.js'
 
 // No Gerenciador, o Next monta esta lista pelas pastas de src/app
@@ -55,8 +56,11 @@ export default function App() {
   return (
     <>
       <BarraDaDemo />
-      {pagina && <PortaDaDemo />}
-      <Tela key={caminho} />
+      {/* A cada tela, uma proteção nova: a falha de uma não prende as outras */}
+      <ProtecaoDeErro key={caminho}>
+        {pagina && <PortaDaDemo />}
+        <Tela />
+      </ProtecaoDeErro>
     </>
   )
 }

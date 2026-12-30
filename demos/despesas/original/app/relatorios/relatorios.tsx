@@ -54,10 +54,11 @@ async function lancamentosDoRelatorio(mes: string, hoje: string): Promise<Lancam
 
 /**
  * O mês pedido no endereço — `/relatorios?mes=2026-11`, que é para onde o
- * resumo do dia 1 leva. Sem pedido (ou com um mês que não existe), o de hoje.
+ * resumo do dia 1 leva. Sem pedido (ou com um mês que não existe, ou de um
+ * ano que ninguém lançaria, como 9999), o de hoje.
  */
 function mesValido(pedido: string | null): string | null {
-  return pedido !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) ? pedido : null;
+  return pedido !== null && /^20\d{2}-(0[1-9]|1[0-2])$/.test(pedido) ? pedido : null;
 }
 
 async function buscarDados(pedido: string | null): Promise<Dados> {
