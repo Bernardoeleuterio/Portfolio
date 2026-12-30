@@ -12,7 +12,7 @@ export function paginas() {
   }
 }
 
-/** "/demos/x/:resto*" e "/demos/(.*)": só os dois formatos que o vercel.json usa. */
+/** "/demos/x/:resto*", "/demos/(.*)" e "/((?!demos/).*)": só os formatos que o vercel.json usa. */
 function regra(origem) {
   return new RegExp(`^${origem.replace(/\/:\w+\*/g, '(?:/.*)?')}$`)
 }
