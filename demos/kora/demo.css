@@ -5,6 +5,9 @@
   --barra-linha: var(--linha);
 }
 .hud { height: calc(100dvh - var(--altura-da-barra, 34px)); }
+/* A tela do globo passa da borda no celular: cortar aqui evita que a página fique mais larga que a tela.
+   "clip", e não "hidden", para não criar uma área que rola. */
+.hud { overflow-x: clip; }
 
 /* Aqui o globo não abre o microfone */
 #orbe { cursor: default; }
