@@ -40,7 +40,8 @@ const DUVIDAS = [
   'pode explicar', 'pode me explicar', 'pode explicar melhor', 'nao entendi', 'nao entendi nada', 'nao entendi isso',
   'nao entendi direito', 'eu nao entendi', 'repete', 'repete por favor',
 ]
-const UMA_DUVIDA = [...DUVIDAS].sort((a, b) => b.length - a.length).join('|')
+// Sem as que terminam em " por favor": o fim da expressão já as aceita, e ler de dois jeitos a faz travar
+const UMA_DUVIDA = DUVIDAS.filter((duvida) => !duvida.endsWith(' por favor')).sort((a, b) => b.length - a.length).join('|')
 const SO_DUVIDAS = new RegExp(`^(?:(?:mas|espera|calma) )*(?:${UMA_DUVIDA})(?: (?:${UMA_DUVIDA}|por favor))*$`)
 
 const VALIDADE_DO_PEDIDO_MS = 5 * 60 * 1000
